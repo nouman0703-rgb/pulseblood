@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseBlood — Live SOS Blood Bank</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c6675;
+      --crimson: #8f0d16;
+      --crimson-dark: #69070e;
+      --border: #dce2ea;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--crimson);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-top {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #143322;
+      color: #dcfce7;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    nav {
+      max-width: 980px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--crimson);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 18px auto 44px;
+      padding: 0 14px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .tab-panel { display: none; gap: 16px; }
+    .tab-panel.active { display: grid; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    h2 { margin: 0 0 10px; font-size: 19px; color: var(--crimson); }
+    h3 { margin: 0 0 8px; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13.5px; margin: 0; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fafafa;
+    }
+
+    .stat strong { display: block; font-size: 20px; color: var(--crimson); }
+    .stat span { font-size: 12.5px; color: var(--muted); }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+
+    form { display: grid; gap: 11px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd3de;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--crimson); color: #fff; }
+    .btn-primary:hover { background: var(--crimson-dark); }
+    .btn-secondary { background: #eef2f6; color: var(--text); }
+    .btn-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .btn-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .btn-bad { background: var(--bad-bg); color: var(--bad-text); }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      background: #fafafa;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .pill-crit { background: var(--bad-bg); color: var(--bad-text); }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    th { background: #f3f5f8; }
+
+    .donor-card {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      background: #fafafa;
+      margin-bottom: 10px;
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid #cbd3de;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    #picPreview {
+      display: none;
+      margin-top: 8px;
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #cbd3de;
+    }
+
+    .notice {
+      border-left: 4px solid var(--crimson);
+      background: #fff5f5;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    /* Share Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand"><span>🩸</span><span>PulseBlood — Live SOS Blood Bank</span></div>
+      <div class="live-badge"><span class="live-dot"></span><span>Live SOS</span></div>
+    </div>
+    <nav aria-label="Main sections">
+      <button type="button" class="tab-btn active" data-tab="sos">SOS Requests</button>
+      <button type="button" class="tab-btn" data-tab="inventory">Inventory</button>
+      <button type="button" class="tab-btn" data-tab="donor-check">Donor Check</button>
+      <button type="button" class="tab-btn" data-tab="help">Help &amp; Guide</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: SOS REQUESTS + DONOR DIRECTORY -->
+    <section class="tab-panel active" id="tab-sos">
+      <div class="card">
+        <div class="row-between">
+          <h2>Active SOS Requests</h2>
+          <div class="chip-row" id="sosFilters">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="critical">Critical (O-, AB-)</button>
+            <button type="button" class="chip" data-filter="nearby">Nearby (&lt; 5 km)</button>
+          </div>
+        </div>
+        <div id="sosList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Post New SOS Request</h2>
+        <form id="sosForm">
+          <div class="grid-4">
+            <div>
+              <label for="sosGroup">Blood Group *</label>
+              <select id="sosGroup" required>
+                <option>O-</option><option>O+</option><option>A-</option><option>A+</option>
+                <option>B-</option><option>B+</option><option>AB-</option><option>AB+</option>
+              </select>
+            </div>
+            <div>
+              <label for="sosComponent">Component *</label>
+              <select id="sosComponent" required>
+                <option>PRBC</option><option>Platelets</option><option>Plasma</option><option>Whole Blood</option>
+              </select>
+            </div>
+            <div>
+              <label for="sosUnits">Units Needed *</label>
+              <input type="number" id="sosUnits" min="1" max="20" value="2" required />
+            </div>
+            <div>
+              <label for="sosDistance">Distance (km) *</label>
+              <input type="number" id="sosDistance" min="0.1" step="0.1" value="3.2" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="sosHospital">Hospital / Location *</label>
+              <input type="text" id="sosHospital" required placeholder="e.g. Govt Vellore Medical College" />
+            </div>
+            <div>
+              <label for="sosPhone">Desk Phone (10 digits) *</label>
+              <input type="tel" id="sosPhone" required pattern="[0-9]{10}" placeholder="9876543210" />
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+            <input type="checkbox" id="sosUnmaskedDefault" style="width:auto;" />
+            Show unmasked desk phone in SOS share text
+          </label>
+          <div>
+            <button type="submit" class="btn-primary">+ Save SOS Request</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Donor Registration (all 8 requested fields) -->
+      <div class="card" id="donor-registration">
+        <h2>Donor Registration</h2>
+        <form id="donorForm">
+          <div class="grid-3">
+            <div>
+              <label for="firstName">First Name *</label>
+              <input type="text" id="firstName" required placeholder="Enter first name" />
+            </div>
+            <div>
+              <label for="bloodGroup">Blood Group *</label>
+              <select id="bloodGroup" required>
+                <option value="">Select</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div>
+              <label for="age">Age *</label>
+              <input type="number" id="age" min="18" max="65" required placeholder="18 - 65" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label for="gender">Gender *</label>
+              <select id="gender" required>
+                <option value="">Select</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="district">District *</label>
+              <input type="text" id="district" required placeholder="e.g. Vellore" />
+            </div>
+            <div>
+              <label for="phone">Ph (Phone Number) *</label>
+              <input type="tel" id="phone" required pattern="[0-9]{10}" placeholder="10-digit mobile" />
+            </div>
+          </div>
+          <div>
+            <label for="medicine">Any Medicine Use</label>
+            <textarea id="medicine" rows="2" placeholder="Write 'None' or list current medicines"></textarea>
+          </div>
+          <div>
+            <label for="donorPic">Pic (Donor Photo)</label>
+            <input type="file" id="donorPic" accept="image/*" />
+            <img id="picPreview" alt="Donor photo preview" />
+          </div>
+          <div class="chip-row">
+            <button type="submit" class="btn-primary">Save Donor Details</button>
+            <button type="button" id="exportDonorsCsvBtn" class="btn-secondary">Export Donors CSV</button>
+            <button type="button" id="clearDonorsBtn" class="btn-bad">Clear Donors</button>
+          </div>
+        </form>
+
+        <div style="margin-top:16px;">
+          <h3>Saved Donors</h3>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <input type="text" id="searchName" placeholder="Search name or phone..." />
+            <select id="filterGroup">
+              <option value="">All Groups</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+            <input type="text" id="filterDistrict" placeholder="Filter by district..." />
+          </div>
+          <div id="savedDonors"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INVENTORY (FEFO TRACKING) -->
+    <section class="tab-panel" id="tab-inventory">
+      <div class="card">
+        <div class="row-between">
+          <h2>Available Inventory (Excludes Expired &amp; Reserved)</h2>
+          <button type="button" class="btn-secondary" id="exportBagsCsvBtn">Export Bags CSV</button>
+        </div>
+        <div class="stats" id="inventoryStats"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Bag ID</th>
+                <th>Group</th>
+                <th>Component</th>
+                <th>Expiry</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Add Bag / Component Batch</h2>
+        <form id="bagForm">
+          <div class="grid-4">
+            <div>
+              <label for="bagId">Bag ID *</label>
+              <input type="text" id="bagId" required placeholder="e.g. BAG-904" />
+            </div>
+            <div>
+              <label for="bagGroup">Group *</label>
+              <select id="bagGroup" required>
+                <option>O-</option><option>O+</option><option>A-</option><option>A+</option>
+                <option>B-</option><option>B+</option><option>AB-</option><option>AB+</option>
+              </select>
+            </div>
+            <div>
+              <label for="bagComponent">Component *</label>
+              <select id="bagComponent" required>
+                <option>PRBC</option><option>Platelets</option><option>Plasma</option><option>Whole Blood</option>
+              </select>
+            </div>
+            <div>
+              <label for="bagExpiry">Expiry Date *</label>
+              <input type="date" id="bagExpiry" required />
+            </div>
+          </div>
+          <div><button type="submit" class="btn-primary">+ Add Bag</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: DONOR CHECK -->
+    <section class="tab-panel" id="tab-donor-check">
+      <div class="card">
+        <h2>Donor Eligibility Checker (Guideline Draft)</h2>
+        <form id="eligibilityForm">
+          <div class="grid-4">
+            <div>
+              <label for="eligSex">Sex / Gap Rule</label>
+              <select id="eligSex">
+                <option value="90">Male (90-day gap)</option>
+                <option value="120">Female (120-day gap)</option>
+              </select>
+            </div>
+            <div>
+              <label for="eligAge">Age (years)</label>
+              <input type="number" id="eligAge" min="16" max="80" value="26" required />
+            </div>
+            <div>
+              <label for="eligWeight">Weight (kg)</label>
+              <input type="number" id="eligWeight" min="20" max="200" value="65" required />
+            </div>
+            <div>
+              <label for="eligHb">Hb (g/dL, optional)</label>
+              <input type="number" id="eligHb" step="0.1" min="5" max="22" placeholder="e.g. 13.5" />
+            </div>
+          </div>
+          <div>
+            <label for="eligLastDate">Last Whole-Blood Donation Date (optional)</label>
+            <input type="date" id="eligLastDate" />
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+            <input type="checkbox" id="eligDeferral" style="width:auto;" />
+            Recent fever, infection, antibiotics, pregnancy/breastfeeding, or deferred medical history
+          </label>
+          <div><button type="submit" class="btn-primary">Check Status</button></div>
+        </form>
+        <div id="eligibilityResult" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HELP & GUIDE -->
+    <section class="tab-panel" id="tab-help">
+      <div class="card">
+        <h2>Blood Group Compatibility (Red Blood Cells / PRBC)</h2>
+        <p class="muted">
+          One whole-blood donation can be separated into <strong>PRBC</strong> (red cells),
+          <strong>Plasma</strong>, and <strong>Platelets</strong>. Plasma compatibility is the reverse
+          of red cells (AB is the universal plasma donor). Always confirm exact cross-match at the blood bank.
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Blood Group</th><th>Can Donate To</th><th>Can Receive From</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>O-</strong></td><td>All groups</td><td>O- only</td><td>Universal red cell donor (Critical)</td></tr>
+              <tr><td><strong>O+</strong></td><td>O+, A+, B+, AB+</td><td>O+, O-</td><td>Most common group</td></tr>
+              <tr><td><strong>A-</strong></td><td>A-, A+, AB-, AB+</td><td>A-, O-</td><td>Rare negative group</td></tr>
+              <tr><td><strong>A+</strong></td><td>A+, AB+</td><td>A+, A-, O+, O-</td><td>Common group</td></tr>
+              <tr><td><strong>B-</strong></td><td>B-, B+, AB-, AB+</td><td>B-, O-</td><td>Rare negative group</td></tr>
+              <tr><td><strong>B+</strong></td><td>B+, AB+</td><td>B+, B-, O+, O-</td><td>Common group</td></tr>
+              <tr><td><strong>AB-</strong></td><td>AB-, AB+</td><td>AB-, A-, B-, O-</td><td>Rare negative group (Critical)</td></tr>
+              <tr><td><strong>AB+</strong></td><td>AB+ only</td><td>All groups</td><td>Universal red cell recipient</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Donor Guidelines</h2>
+        <ul>
+          <li><strong>Basic eligibility:</strong> Age 18–65 years, weight at least 45 kg, haemoglobin (Hb) at least 12.5 g/dL, normal pulse/BP/temperature, and no active infection.</li>
+          <li><strong>Donation gap:</strong> 90 days between whole-blood donations for men, and 120 days for women.</li>
+          <li><strong>Temporary deferrals:</strong> Wait after recent fever, cold/infection, antibiotics, vaccinations, surgery, or tattoos/piercings.</li>
+          <li><strong>Before donating:</strong> Eat a light meal, drink plenty of water, sleep well, avoid alcohol, and carry a valid photo
